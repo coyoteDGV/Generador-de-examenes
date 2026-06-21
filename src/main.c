@@ -1,5 +1,6 @@
 #include "raylib.h"
 #include "interfaz.h"
+#include "generar.h"
 
 int main(void) {
     InitWindow(1280, 720, "Generador de Examenes - Raylib");
@@ -17,16 +18,13 @@ int main(void) {
                 pantalla = DibujarMenuPrincipal();
                 break;
             case GENERAR_EXAMEN:
-                DibujarPantallaSimple("GENERAR EXAMEN");
-                if (IsKeyPressed(KEY_ESCAPE)) pantalla = MENU_PRINCIPAL;
+                pantalla = EjecutarGenerarExamen();
                 break;
             case MODIFICAR_EXAMEN:
-                DibujarPantallaSimple("MODIFICAR EXAMEN");
-                if (IsKeyPressed(KEY_ESCAPE)) pantalla = MENU_PRINCIPAL;
+                pantalla = EjecutarModificarExamen();
                 break;
             case APLICAR_EXAMEN:
-                DibujarPantallaSimple("APLICAR EXAMEN");
-                if (IsKeyPressed(KEY_ESCAPE)) pantalla = MENU_PRINCIPAL;
+                pantalla = EjecutarAplicarExamen();
                 break;
             case SALIR:
                 CloseWindow();

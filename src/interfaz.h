@@ -1,7 +1,8 @@
 #ifndef INTERFAZ_H
 #define INTERFAZ_H
 
-typedef enum {
+typedef enum
+{
     MENU_PRINCIPAL,
     GENERAR_EXAMEN,
     MODIFICAR_EXAMEN,
