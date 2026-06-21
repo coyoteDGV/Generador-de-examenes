@@ -1,9 +1,13 @@
 #include "raylib.h"
 #include "interfaz.h"
 #include "generar.h"
+#include "editor.h"
+#include "aplicar.h"
+
+
 
 int main(void) {
-    InitWindow(1280, 720, "Generador de Examenes - Raylib");
+    InitWindow(1280, 720, "Generador de Examenes");
     SetExitKey(KEY_NULL);
     SetTargetFPS(60);
 

@@ -3,8 +3,6 @@
 
 #include "interfaz.h"
 
-PantallaActual EjecutarAplicarExamen(void);
 PantallaActual EjecutarGenerarExamen(void);
-PantallaActual EjecutarModificarExamen(void);
 
 #endif

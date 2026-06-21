@@ -10,7 +10,7 @@
             "args": [
                 "RAYLIB_PATH=C:/raylib/raylib",
                 "PROJECT_NAME=ProyectoExamen",
-                "OBJS=src/main.c src/pregunta.c src/archivos.c src/interfaz.c src/editor.c src/generar.c",
+                "OBJS=src/main.c src/pregunta.c src/archivos.c src/interfaz.c src/editor.c src/generar.c src/aplicar.c",
                 "BUILD_MODE=DEBUG"
             ],
             "group": {
