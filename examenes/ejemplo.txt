@@ -1,11 +1,11 @@
-:p;Palabra reservada que permite hacer llamadas a metodos de clase sin crear objetos.
+:p;Pregunta 1. Palabra reservada que permite hacer llamadas a metodos de clase sin crear objtos?
 :op1;final
 :op2;static
 :op3;abstract
 :op4;extends
 :r;op2
 2.
-:p;Estructura de datos donde cada nodo tiene un enlace al anterior y al siguiente.
+:p;Pregunta 2. Estructura de datos donde cada nodo tiene un enlace al anterior y al siguiente.
 :op1;Lista simplemente enlazada
 :op2;Pila
 :op3;Lista doblemente enlazada

@@ -2,6 +2,7 @@
 #include "raylib.h"
 #include "pregunta.h"
 #include "archivos.h"
+#include "interfaz.h"
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
@@ -13,7 +14,7 @@ static int campo_seleccionado = -1;
 
 static char txt_correcta[4] = "";
 static char txt_puntos[8] = "";
-static char txt_archivo[64] = "examenes/nuevo_examen.txt";
+static char txt_archivo[64] = "examenes/examen.txt";
 static float tiempo_mensaje = 0.0f;
 static int estado_guardado = 0;
 
@@ -26,49 +27,6 @@ static void ActualizarTextos() {
         txt_correcta[0] = '\0';
     }
     sprintf(txt_puntos, "%d", pregunta_actual->puntos);
-}
-
-static void DibujarCajaTexto(Rectangle rectangulo, const char *titulo, const char *texto, int esta_activo) {
-    DrawText(titulo, rectangulo.x, rectangulo.y - 18, 14, DARKGRAY);
-    
-    if (esta_activo == 1) {
-        DrawRectangleRec(rectangulo, LIGHTGRAY);
-        DrawRectangleLinesEx(rectangulo, 2, BLUE);
-    } else {
-        DrawRectangleRec(rectangulo, WHITE);
-        DrawRectangleLinesEx(rectangulo, 1, BLACK);
-    }
-    
-    DrawText(texto, rectangulo.x + 8, rectangulo.y + 10, 16, BLACK);
-}
-
-static void ControlarTeclado(char *texto, int maximo, int solo_numeros) {
-    int tecla = GetCharPressed();
-    while (tecla > 0) {
-        if (solo_numeros == 1) {
-            if (tecla >= '0' && tecla <= '9') {
-                int largo = strlen(texto);
-                if (largo < maximo) {
-                    texto[largo] = (char)tecla;
-                    texto[largo + 1] = '\0';
-                }
-            }
-        } else {
-            int largo = strlen(texto);
-            if (largo < maximo) {
-                texto[largo] = (char)tecla;
-                texto[largo + 1] = '\0';
-            }
-        }
-        tecla = GetCharPressed();
-    }
-    
-    if (IsKeyPressed(KEY_BACKSPACE)) {
-        int largo = strlen(texto);
-        if (largo > 0) {
-            texto[largo - 1] = '\0';
-        }
-    }
 }
 
 PantallaActual EjecutarGenerarExamen(void) {
@@ -95,156 +53,137 @@ PantallaActual EjecutarGenerarExamen(void) {
         }
     }
 
-    Rectangle caja_pregunta = { 60, 120, 700, 40 };
-    Rectangle caja_opcion1  = { 60, 200, 330, 35 };
-    Rectangle caja_opcion2  = { 430, 200, 330, 35 };
-    Rectangle caja_opcion3  = { 60, 270, 330, 35 };
-    Rectangle caja_opcion4  = { 430, 270, 330, 35 };
-    Rectangle caja_correcta = { 60, 350, 160, 35 };
-    Rectangle caja_puntos   = { 260, 350, 160, 35 };
-    Rectangle caja_archivo  = { 60, 430, 450, 35 };
+    Rectangle cajas[] = {
+        { 60, 120, 700, 40 },  // Pregunta
+        { 60, 200, 330, 35 },  // Op1
+        { 430, 200, 330, 35 }, // Op2
+        { 60, 270, 330, 35 },  // Op3
+        { 430, 270, 330, 35 }, // Op4
+        { 60, 350, 160, 35 },  // Correcta
+        { 260, 350, 160, 35 }, // Puntos
+        { 60, 430, 450, 35 }   // Archivo
+    };
 
-    int act0 = 0, act1 = 0, act2 = 0, act3 = 0, act4 = 0, act5 = 0, act6 = 0, act7 = 0;
-    if (campo_seleccionado == 0) act0 = 1;
-    if (campo_seleccionado == 1) act1 = 1;
-    if (campo_seleccionado == 2) act2 = 1;
-    if (campo_seleccionado == 3) act3 = 1;
-    if (campo_seleccionado == 4) act4 = 1;
-    if (campo_seleccionado == 5) act5 = 1;
-    if (campo_seleccionado == 6) act6 = 1;
-    if (campo_seleccionado == 7) act7 = 1;
+    char *buffers[] = {
+        pregunta_actual->texto, pregunta_actual->opciones[0], pregunta_actual->opciones[1],
+        pregunta_actual->opciones[2], pregunta_actual->opciones[3], txt_correcta, txt_puntos, txt_archivo
+    };
 
-    DibujarCajaTexto(caja_pregunta, "Texto del Reactivo:", pregunta_actual->texto, act0);
-    DibujarCajaTexto(caja_opcion1, "Opcion 1:", pregunta_actual->opciones[0], act1);
-    DibujarCajaTexto(caja_opcion2, "Opcion 2:", pregunta_actual->opciones[1], act2);
-    DibujarCajaTexto(caja_opcion3, "Opcion 3:", pregunta_actual->opciones[2], act3);
-    DibujarCajaTexto(caja_opcion4, "Opcion 4:", pregunta_actual->opciones[3], act4);
-    DibujarCajaTexto(caja_correcta, "Correcta (1-4):", txt_correcta, act5);
-    DibujarCajaTexto(caja_puntos, "Puntos:", txt_puntos, act6);
-    DibujarCajaTexto(caja_archivo, "Guardar en (.txt):", txt_archivo, act7);
+    const char *titulos[] = {
+        "Texto del Reactivo:", "Opcion 1:", "Opcion 2:", "Opcion 3:",
+        "Opcion 4:", "Correcta (1-4):", "Puntos:", "Guardar en (.txt):"
+    };
+
+    int limites[] = { 255, 127, 127, 127, 127, 1, 4, 63 };
 
     Vector2 mouse = GetMousePosition();
-    if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-        campo_seleccionado = -1;
-        if (CheckCollisionPointRec(mouse, caja_pregunta)) campo_seleccionado = 0;
-        if (CheckCollisionPointRec(mouse, caja_opcion1)) campo_seleccionado = 1;
-        if (CheckCollisionPointRec(mouse, caja_opcion2)) campo_seleccionado = 2;
-        if (CheckCollisionPointRec(mouse, caja_opcion3)) campo_seleccionado = 3;
-        if (CheckCollisionPointRec(mouse, caja_opcion4)) campo_seleccionado = 4;
-        if (CheckCollisionPointRec(mouse, caja_correcta)) campo_seleccionado = 5;
-        if (CheckCollisionPointRec(mouse, caja_puntos)) campo_seleccionado = 6;
-        if (CheckCollisionPointRec(mouse, caja_archivo)) campo_seleccionado = 7;
+
+    // Dibujo y detección de click
+    for (int i = 0; i < 8; i++) {
+        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON) && CheckCollisionPointRec(mouse, cajas[i])) {
+            campo_seleccionado = i;
+        }
+        DibujarCajaTexto(cajas[i], titulos[i], buffers[i], (campo_seleccionado == i));
     }
 
-    if (campo_seleccionado == 0) ControlarTeclado(pregunta_actual->texto, 255, 0);
-    if (campo_seleccionado == 1) ControlarTeclado(pregunta_actual->opciones[0], 127, 0);
-    if (campo_seleccionado == 2) ControlarTeclado(pregunta_actual->opciones[1], 127, 0);
-    if (campo_seleccionado == 3) ControlarTeclado(pregunta_actual->opciones[2], 127, 0);
-    if (campo_seleccionado == 4) ControlarTeclado(pregunta_actual->opciones[3], 127, 0);
-    if (campo_seleccionado == 5) {
-        ControlarTeclado(txt_correcta, 1, 1);
-        int v = atoi(txt_correcta);
-        if (v >= 1 && v <= 4) {
-            pregunta_actual->correcta = v - 1;
-        } else {
-            pregunta_actual->correcta = -1;
+    // Procesa entrada de teclado
+    if (campo_seleccionado >= 0 && campo_seleccionado < 8) {
+        int es_numerico = (campo_seleccionado == 5 || campo_seleccionado == 6);
+        ControlarTeclado(buffers[campo_seleccionado], limites[campo_seleccionado], es_numerico);
+
+        if (campo_seleccionado == 5) {
+            int v = atoi(txt_correcta);
+            pregunta_actual->correcta = (v >= 1 && v <= 4) ? (v - 1) : -1;
+        } else if (campo_seleccionado == 6) {
+            pregunta_actual->puntos = atoi(txt_puntos);
         }
     }
-    if (campo_seleccionado == 6) {
-        ControlarTeclado(txt_puntos, 4, 1);
-        pregunta_actual->puntos = atoi(txt_puntos);
-    }
-    if (campo_seleccionado == 7) ControlarTeclado(txt_archivo, 63, 0);
 
-    int total_preguntas = 0;
-    int indice_actual = 0;
-    int contador = 1;
-    Pregunta *auxiliar = lista_preguntas;
-    while (auxiliar != NULL) {
+    // administrar de la lista doblemente enlazada
+    int total_preguntas = 0, indice_actual = 0, contador = 1;
+    Pregunta *aux = lista_preguntas;
+    while (aux != NULL) {
         total_preguntas++;
-        if (auxiliar == pregunta_actual) {
-            indice_actual = contador;
-        }
+        if (aux == pregunta_actual) indice_actual = contador;
         contador++;
-        auxiliar = auxiliar->sig;
+        aux = aux->sig;
     }
 
     DrawRectangle(800, 120, 400, 345, LIGHTGRAY);
     DrawRectangleLines(800, 120, 400, 345, DARKGRAY);
     DrawText(TextFormat("Pregunta Actual: %d de %d", indice_actual, total_preguntas), 830, 145, 20, BLACK);
 
-    Rectangle boton_anterior = { 830, 185, 160, 35 };
-    Rectangle boton_siguiente = { 1010, 185, 160, 35 };
+    Rectangle btn_ant = { 830, 185, 160, 35 };
+    Rectangle btn_sig = { 1010, 185, 160, 35 };
 
+    // Boton Anterior
     if (pregunta_actual->ant != NULL) {
-        if (CheckCollisionPointRec(mouse, boton_anterior)) {
-            DrawRectangleRec(boton_anterior, WHITE);
-            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-                pregunta_actual = pregunta_actual->ant;
-                ActualizarTextos();
-                campo_seleccionado = -1;
-            }
-        } else {
-            DrawRectangleRec(boton_anterior, GRAY);
+        int encima = CheckCollisionPointRec(mouse, btn_ant);
+        DrawRectangleRec(btn_ant, encima ? WHITE : GRAY);
+        if (encima && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+            pregunta_actual = pregunta_actual->ant;
+            ActualizarTextos();
+            campo_seleccionado = -1;
         }
     } else {
-        DrawRectangleRec(boton_anterior, LIGHTGRAY);
+        DrawRectangleRec(btn_ant, LIGHTGRAY);
     }
-    DrawText("<- Anterior", boton_anterior.x + 25, boton_anterior.y + 8, 16, BLACK);
+    DrawText("<- Anterior", btn_ant.x + 25, btn_ant.y + 8, 16, BLACK);
 
+    // Boton Siguiente
     if (pregunta_actual->sig != NULL) {
-        if (CheckCollisionPointRec(mouse, boton_siguiente)) {
-            DrawRectangleRec(boton_siguiente, WHITE);
-            if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-                pregunta_actual = pregunta_actual->sig;
-                ActualizarTextos();
-                campo_seleccionado = -1;
-            }
-        } else {
-            DrawRectangleRec(boton_siguiente, GRAY);
+        int encima = CheckCollisionPointRec(mouse, btn_sig);
+        DrawRectangleRec(btn_sig, encima ? WHITE : GRAY);
+        if (encima && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+            pregunta_actual = pregunta_actual->sig;
+            ActualizarTextos();
+            campo_seleccionado = -1;
         }
     } else {
-        DrawRectangleRec(boton_siguiente, LIGHTGRAY);
+        DrawRectangleRec(btn_sig, LIGHTGRAY);
     }
-    DrawText("Siguiente ->", boton_siguiente.x + 20, boton_siguiente.y + 8, 16, BLACK);
+    DrawText("Siguiente ->", btn_sig.x + 20, btn_sig.y + 8, 16, BLACK);
 
-    Rectangle boton_nueva = { 830, 245, 340, 40 };
-    if (CheckCollisionPointRec(mouse, boton_nueva)) {
-        DrawRectangleRec(boton_nueva, WHITE);
-        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-            Pregunta *n = CrearPregunta();
-            if (n != NULL) {
-                InsertarPreguntaFinal(&lista_preguntas, n);
-                pregunta_actual = n;
-                ActualizarTextos();
-                campo_seleccionado = 0;
-            }
+    // Boton Agregar Pregunta
+    Rectangle btn_nueva = { 830, 245, 340, 40 };
+    int encima_nueva = CheckCollisionPointRec(mouse, btn_nueva);
+    DrawRectangleRec(btn_nueva, encima_nueva ? WHITE : GRAY);
+    DrawRectangleLinesEx(btn_nueva, 1, BLACK);
+    DrawText("[+] Agregar Pregunta", btn_nueva.x + 40, btn_nueva.y + 11, 16, BLACK);
+    if (encima_nueva && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+        Pregunta *n = CrearPregunta();
+        if (n != NULL) {
+            InsertarPreguntaFinal(&lista_preguntas, n);
+            pregunta_actual = n;
+            ActualizarTextos();
+            campo_seleccionado = 0;
         }
-    } else {
-        DrawRectangleRec(boton_nueva, GRAY);
     }
-    DrawRectangleLinesEx(boton_nueva, 1, BLACK);
-    DrawText("[+] Insertar Pregunta Al Final", boton_nueva.x + 40, boton_nueva.y + 11, 16, BLACK);
 
-    Rectangle boton_guardar = { 830, 390, 340, 45 };
-    if (CheckCollisionPointRec(mouse, boton_guardar)) {
-        DrawRectangleRec(boton_guardar, GREEN);
-        if (IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
-            if (GuardarExamen(txt_archivo, lista_preguntas) == 1) {
-                estado_guardado = 1;
-            } else {
-                estado_guardado = 2;
-            }
-            tiempo_mensaje = 2.5f;
-        }
-    } else {
-        DrawRectangleRec(boton_guardar, LIME);
+    // Boton Eliminar Pregunta
+    Rectangle btn_borrar = { 830, 305, 340, 40 };
+    int encima_borrar = CheckCollisionPointRec(mouse, btn_borrar);
+    DrawRectangleRec(btn_borrar, encima_borrar ? WHITE : RED);
+    DrawRectangleLinesEx(btn_borrar, 1, BLACK);
+    DrawText("[-] Eliminar Pregunta Actual", btn_borrar.x + 45, btn_borrar.y + 11, 16, BLACK);
+    if (encima_borrar && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+        EliminarPregunta(&lista_preguntas, &pregunta_actual);
+        ActualizarTextos();
+        campo_seleccionado = -1;
     }
-    DrawRectangleLinesEx(boton_guardar, 2, BLACK);
-    DrawText("GUARDAR EXAMEN", boton_guardar.x + 55, boton_guardar.y + 12, 18, BLACK);
 
-    DrawText("Controles: ESC para salir al menu.", 60, 660, 15, DARKGRAY);
+    // Boton Guardar Examen
+    Rectangle btn_guardar = { 830, 390, 340, 45 };
+    int encima_guardar = CheckCollisionPointRec(mouse, btn_guardar);
+    DrawRectangleRec(btn_guardar, encima_guardar ? GREEN : LIME);
+    DrawRectangleLinesEx(btn_guardar, 2, BLACK);
+    DrawText("GUARDAR EXAMEN", btn_guardar.x + 55, btn_guardar.y + 12, 18, BLACK);
+    if (encima_guardar && IsMouseButtonPressed(MOUSE_LEFT_BUTTON)) {
+        estado_guardado = GuardarExamen(txt_archivo, lista_preguntas) ? 1 : 2;
+        tiempo_mensaje = 2.5f;
+    }
 
+    DrawText("ESC para salir al menu.", 60, 660, 15, DARKGRAY);
     if (IsKeyPressed(KEY_ESCAPE)) {
         LiberarPreguntas(&lista_preguntas);
         iniciado = 0;

@@ -19,5 +19,6 @@ Pregunta* CrearPregunta(void);
 void InsertarPreguntaFinal(Pregunta **inicio, Pregunta *nueva);
 void LiberarPreguntas(Pregunta **inicio);
 int ContarPreguntas(Pregunta *inicio);
+void EliminarPregunta(Pregunta **inicio, Pregunta **actual);
 
 #endif

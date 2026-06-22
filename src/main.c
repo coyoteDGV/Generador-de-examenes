@@ -6,7 +6,7 @@
 
 
 
-int main(void) {
+int main() {
     InitWindow(1280, 720, "Generador de Examenes");
     SetExitKey(KEY_NULL);
     SetTargetFPS(60);

@@ -66,3 +66,34 @@ int ContarPreguntas(Pregunta *inicio) {
 
     return total;
 }
+
+void EliminarPregunta(Pregunta **inicio, Pregunta **actual) {
+    if (*actual == NULL) {
+        return;
+    }
+
+    Pregunta *borrar = *actual;
+
+    if (borrar->ant != NULL) {
+        borrar->ant->sig = borrar->sig;
+    } else {
+        *inicio = borrar->sig;
+    }
+
+    if (borrar->sig != NULL) {
+        borrar->sig->ant = borrar->ant;
+    }
+
+    if (borrar->sig != NULL) {
+        *actual = borrar->sig;
+    } else {
+        *actual = borrar->ant;
+    }
+
+    free(borrar);
+
+    if (*actual == NULL) {
+        *inicio = CrearPregunta();
+        *actual = *inicio;
+    }
+}

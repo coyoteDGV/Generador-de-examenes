@@ -1,0 +1,14 @@
+:p;Diego Diego Diego 
+:op1;hola pe
+:op2;no
+:op3;es
+:op4;Incorrecto
+:r;op1
+10.
+:p;Nueva pregunta
+:op1;Nueva pregunta
+:op2;
+:op3;
+:op4;
+:r;op1
+1.

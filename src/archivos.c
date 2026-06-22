@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "archivos.h"
+#include <dirent.h>
 
 static void QuitarSaltoLinea(char *cadena) {
     int len = strlen(cadena);
@@ -50,6 +51,7 @@ int CargarExamen(const char *ruta, Pregunta **inicio) {
         else if (actual != NULL && strncmp(linea, ":op4;", 5) == 0) {
             strcpy(actual->opciones[3], linea + 5);
         }
+        
         else if (actual != NULL && strncmp(linea, ":r;op", 5) == 0) {
             int op = atoi(linea + 5);
             actual->correcta = op - 1;
@@ -89,4 +91,26 @@ int GuardarExamen(const char *ruta, Pregunta *inicio) {
 
     fclose(archivo);
     return 1;
+}
+
+int ListarExamenes(char nombres[][64], int maximo) {
+    DIR *carpeta = opendir("examenes");
+
+    if (carpeta == NULL) {
+        return 0;
+    }
+
+    struct dirent *entrada;
+    int total = 0;
+
+    while ((entrada = readdir(carpeta)) != NULL && total < maximo) {
+        char *extension = strrchr(entrada->d_name, '.');
+
+        if (extension != NULL && strcmp(extension, ".txt") == 0) {
+            strcpy(nombres[total], entrada->d_name);
+            total++;
+        }
+    }
+    closedir(carpeta);
+    return total;
 }

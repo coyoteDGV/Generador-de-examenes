@@ -1,5 +1,6 @@
 #include "raylib.h"
 #include "interfaz.h"
+#include "string.h"
 
 static int Boton(Rectangle rec, const char *texto) {
     Vector2 mouse = GetMousePosition();
@@ -20,11 +21,11 @@ PantallaActual DibujarMenuPrincipal(void) {
     int ancho = GetScreenWidth();
     const char *titulo = "GENERADOR DE EXAMENES";
     const char *subtitulo = "Proyecto final - Estructura de Datos";
-    int tituloTam = 38;
-    int subtituloTam = 22;
+    int titTam = 38;
+    int subtTam = 22;
 
-    DrawText(titulo, ancho / 2 - MeasureText(titulo, tituloTam) / 2, 90, tituloTam, BLACK);
-    DrawText(subtitulo, ancho / 2 - MeasureText(subtitulo, subtituloTam) / 2, 140, subtituloTam, DARKGRAY);
+    DrawText(titulo, ancho / 2 - MeasureText(titulo, titTam) / 2, 90, titTam, BLACK);
+    DrawText(subtitulo, ancho / 2 - MeasureText(subtitulo, subtTam) / 2, 140, subtTam, DARKGRAY);
 
     float btnAncho = 360;
     float btnAlto = 60;
@@ -42,8 +43,52 @@ PantallaActual DibujarMenuPrincipal(void) {
 
     return MENU_PRINCIPAL;
 }
+
 void DibujarPantallaSimple(const char *titulo) {
     int alto = GetScreenHeight();
     DrawText(titulo, 60, 60, 34, BLACK);
     DrawText("Presiona ESC para volver al menu principal.", 60, alto - 50, 20, GRAY);
+}
+
+void DibujarCajaTexto(Rectangle rectangulo, const char *titulo, const char *texto, int esta_activo) {
+    DrawText(titulo, rectangulo.x, rectangulo.y - 18, 14, DARKGRAY);
+    
+    if (esta_activo == 1) {
+        DrawRectangleRec(rectangulo, LIGHTGRAY);
+        DrawRectangleLinesEx(rectangulo, 2, BLUE);
+    } else {
+        DrawRectangleRec(rectangulo, WHITE);
+        DrawRectangleLinesEx(rectangulo, 1, BLACK);
+    }
+    
+    DrawText(texto, rectangulo.x + 8, rectangulo.y + 10, 16, BLACK);
+}
+
+void ControlarTeclado(char *texto, int maximo, int solo_numeros) {
+    int tecla = GetCharPressed();    
+    while (tecla > 0) {
+        if (solo_numeros == 1) {
+            if (tecla >= '0' && tecla <= '9') {
+                int largo = strlen(texto);
+                if (largo < maximo) {
+                    texto[largo] = (char)tecla;
+                    texto[largo + 1] = '\0';
+                }
+            }
+        } else {
+            int largo = strlen(texto);
+            if (largo < maximo) {
+                texto[largo] = (char)tecla;
+                texto[largo + 1] = '\0';
+            }
+        }
+        tecla = GetCharPressed();
+    }
+    
+    if (IsKeyPressed(KEY_BACKSPACE)) {
+        int largo = strlen(texto);
+        if (largo > 0) {
+            texto[largo - 1] = '\0';
+        }
+    }
 }

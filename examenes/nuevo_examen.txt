@@ -1,14 +1,7 @@
-:p;
-:op1;
-:op2;
-:op3;
-:op4;
+:p;Evaluacion de prueba
+:op1;opc1
+:op2;opc2
+:op3;opc3
+:op4;opc4
 :r;op1
-0.
-:p;
-:op1;
-:op2;
-:op3;
-:op4;
-:r;op1
-0.
+10.
